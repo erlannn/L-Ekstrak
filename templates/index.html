@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekstraktor Tautan ke PDF</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .card {
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            max-width: 650px;
+            width: 100%;
+        }
+        h2 {
+            margin-top: 0;
+            color: #111;
+        }
+        p {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 220px;
+            padding: 12px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .file-box {
+            margin-top: 15px;
+            padding: 14px;
+            border: 1px dashed #b0b8c1;
+            border-radius: 6px;
+            background: #fcfcfc;
+        }
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background-color: #0969da;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #0356b6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Ekstraksi Tautan ke PDF</h2>
+    <p>Tempelkan teks dalam jumlah banyak tanpa batas karakter, atau unggah file teks berisi tautan.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <label for="raw_text"><strong>Pesan / Teks:</strong></label>
+        <textarea id="raw_text" name="raw_text" placeholder="Tempel semua teks Anda di sini..."></textarea>
+
+        <div class="file-box">
+            <label for="file_upload"><strong>Atau unggah file teks (.txt):</strong></label><br><br>
+            <input type="file" id="file_upload" name="file_upload" accept=".txt">
+        </div>
+
+        <button type="submit">Konversi ke PDF & Unduh</button>
+    </form>
+</div>
+
+</body>
+</html>
