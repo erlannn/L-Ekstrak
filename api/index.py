@@ -4,7 +4,7 @@ import os
 from flask import Flask, render_template, request, send_file
 from fpdf import FPDF
 
-# Pastikan path folder templates diarahkan ke root project
+# Mengarahkan folder templates secara absolut ke root project
 template_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'templates'))
 app = Flask(__name__, template_folder=template_dir)
 app.config['MAX_CONTENT_LENGTH'] = None
@@ -20,7 +20,7 @@ def generate_pdf_bytes(links):
 
     pdf.set_font("Helvetica", style="B", size=16)
     pdf.set_text_color(20, 20, 20)
-    pdf.cell(0, 10, text="Daftar Tautan", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 10, text=" ", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
     pdf.set_font("Helvetica", size=9)
@@ -40,10 +40,10 @@ def generate_pdf_bytes(links):
     buffer.seek(0)
     return buffer
 
-# Tambahkan route fallback agar URL tidak 404 saat diteruskan oleh Vercel
-@app.route("/", methods=["GET", "POST"])
-@app.route("/api/index", methods=["GET", "POST"])
-def index():
+# Tangkap semua variasi path yang mungkin dikirim oleh Vercel
+@app.route('/', defaults={'path': ''}, methods=['GET', 'POST'])
+@app.route('/<path:path>', methods=['GET', 'POST'])
+def handle_all_routes(path):
     if request.method == "POST":
         text_content = ""
         uploaded_file = request.files.get("file_upload")
