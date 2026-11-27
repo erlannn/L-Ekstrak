@@ -5,67 +5,224 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ekstraktor Tautan ke PDF</title>
     <style>
+        :root {
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #4b5563;
+            --border: #d0d7de;
+            --primary: #0969da;
+            --primary-hover: #0356b6;
+            --info-bg: #eff6ff;
+            --info-border: #bfdbfe;
+            --info-text: #1e40af;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+            --success-text: #065f46;
+            --warn-bg: #fffbeb;
+            --warn-border: #fde68a;
+            --warn-text: #92400e;
+            --err-bg: #fef2f2;
+            --err-border: #fecaca;
+            --err-text: #991b1b;
+        }
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f4f6f8;
+            background-color: var(--bg);
+            color: var(--text);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
             padding: 20px;
-            box-sizing: border-box;
         }
         .card {
-            background: #ffffff;
+            background: var(--card);
             padding: 32px;
             border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-            max-width: 650px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            max-width: 700px;
             width: 100%;
         }
         h2 {
-            margin-top: 0;
-            color: #111;
+            margin: 0 0 8px 0;
+            color: var(--text);
         }
-        p {
-            color: #555;
+        .subtitle {
+            color: var(--muted);
             font-size: 14px;
-            margin-bottom: 20px;
+            margin: 0 0 20px 0;
+            line-height: 1.5;
+        }
+        label.field-label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
         }
         textarea {
             width: 100%;
-            height: 220px;
+            height: 210px;
             padding: 12px;
-            border: 1px solid #d0d7de;
-            border-radius: 6px;
-            box-sizing: border-box;
+            border: 1px solid var(--border);
+            border-radius: 8px;
             font-size: 14px;
             font-family: inherit;
             resize: vertical;
+            transition: border-color 0.2s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        textarea:disabled {
+            background-color: #f9fafb;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+        .banner {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.4;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .banner.visible {
+            display: flex;
+        }
+        .banner-info {
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
+            color: var(--info-text);
+        }
+        .btn-small {
+            width: auto;
+            margin: 0;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--text);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .btn-small:hover {
+            background: #f3f4f6;
         }
         .file-box {
-            margin-top: 15px;
-            padding: 14px;
-            border: 1px dashed #b0b8c1;
-            border-radius: 6px;
+            margin-top: 16px;
+            padding: 16px;
+            border: 1.5px dashed #b0b8c1;
+            border-radius: 8px;
             background: #fcfcfc;
+            transition: border-color 0.2s, background-color 0.2s;
         }
-        button {
-            margin-top: 20px;
+        .file-box.dragover {
+            border-color: var(--primary);
+            background: var(--info-bg);
+        }
+        .file-hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+        .file-meta {
+            display: none;
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--info-text);
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .file-meta.visible {
+            display: flex;
+        }
+        button[type="submit"] {
+            margin-top: 18px;
             width: 100%;
-            padding: 12px;
-            background-color: #0969da;
+            padding: 12px 16px;
+            background-color: var(--primary);
             color: #fff;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background-color 0.2s, opacity 0.2s;
         }
-        button:hover {
-            background-color: #0356b6;
+        button[type="submit"]:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+        button[type="submit"]:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+        .progress-wrap {
+            display: none;
+            margin-top: 16px;
+        }
+        .progress-wrap.visible {
+            display: block;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            transition: width 0.15s ease;
+        }
+        .status-box {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+        .status-box.visible {
+            display: block;
+        }
+        .status-box.success {
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success-text);
+        }
+        .status-box.warn {
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+        }
+        .status-box.error {
+            background: var(--err-bg);
+            border: 1px solid var(--err-border);
+            color: var(--err-text);
+        }
+        .status-actions {
+            margin-top: 8px;
         }
     </style>
 </head>
@@ -73,20 +230,737 @@
 
 <div class="card">
     <h2>Ekstraksi Tautan ke PDF</h2>
-    <p>Tempelkan teks dalam jumlah banyak tanpa batas karakter, atau unggah file teks berisi tautan.</p>
+    <p class="subtitle">
+        Tempel teks sangat panjang atau unggah file berukuran besar. Tautan disaring secara bertahap tanpa membekukan browser maupun melewati batas ukuran server.
+    </p>
 
-    <form method="POST" enctype="multipart/form-data">
-        <label for="raw_text"><strong>Pesan / Teks:</strong></label>
-        <textarea id="raw_text" name="raw_text" placeholder="Tempel semua teks Anda di sini..."></textarea>
+    <form id="extract-form" method="POST" enctype="multipart/form-data">
+        <label class="field-label" for="raw_text">Pesan / Teks:</label>
+        <textarea id="raw_text" name="raw_text" placeholder="Tempel teks Anda di sini (teks sangat besar otomatis disimpan ke memori agar tetap lancar)..."></textarea>
 
-        <div class="file-box">
-            <label for="file_upload"><strong>Atau unggah file teks (.txt):</strong></label><br><br>
-            <input type="file" id="file_upload" name="file_upload" accept=".txt">
+        <div id="large-text-banner" class="banner banner-info">
+            <span id="large-text-info"></span>
+            <button type="button" id="clear-large-text" class="btn-small">Hapus Teks</button>
         </div>
 
-        <button type="submit">Konversi ke PDF & Unduh</button>
+        <div id="file-dropzone" class="file-box">
+            <label class="field-label" for="file_upload">Atau unggah / seret file teks (.txt, .log, .csv, .md, .json, .html):</label>
+            <input type="file" id="file_upload" name="file_upload" accept=".txt,.log,.csv,.md,.json,.html,text/*">
+            <div class="file-hint">File diproses secara bertahap per 2 MB langsung di browser sehingga mendukung file ratusan MB.</div>
+            <div id="file-meta" class="file-meta">
+                <span id="file-info"></span>
+                <button type="button" id="clear-file" class="btn-small">Hapus File</button>
+            </div>
+        </div>
+
+        <button id="submit-btn" type="submit">Ekstrak Tautan &amp; Unduh PDF</button>
     </form>
+
+    <div id="progress-wrap" class="progress-wrap">
+        <div class="progress-header">
+            <span id="progress-label">Memproses...</span>
+            <span id="progress-count">0 tautan</span>
+        </div>
+        <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+    </div>
+
+    <div id="status-box" class="status-box" role="status" aria-live="polite">
+        <div id="status-message"></div>
+        <div id="status-actions" class="status-actions" style="display:none;">
+            <button type="button" id="redownload-btn" class="btn-small">Unduh Ulang daftar_link.pdf</button>
+        </div>
+    </div>
 </div>
+
+<script>
+(function () {
+    const LARGE_PASTE_THRESHOLD = 100000;
+    const SERVER_LINK_COUNT_LIMIT = 12000;
+    const SERVER_JSON_BYTE_LIMIT = 2500000;
+
+    const form = document.getElementById('extract-form');
+    const textarea = document.getElementById('raw_text');
+    const largeBanner = document.getElementById('large-text-banner');
+    const largeInfo = document.getElementById('large-text-info');
+    const clearLargeBtn = document.getElementById('clear-large-text');
+    const fileInput = document.getElementById('file_upload');
+    const dropzone = document.getElementById('file-dropzone');
+    const fileMeta = document.getElementById('file-meta');
+    const fileInfo = document.getElementById('file-info');
+    const clearFileBtn = document.getElementById('clear-file');
+    const submitBtn = document.getElementById('submit-btn');
+
+    const progressWrap = document.getElementById('progress-wrap');
+    const progressLabel = document.getElementById('progress-label');
+    const progressCount = document.getElementById('progress-count');
+    const progressFill = document.getElementById('progress-fill');
+
+    const statusBox = document.getElementById('status-box');
+    const statusMessage = document.getElementById('status-message');
+    const statusActions = document.getElementById('status-actions');
+    const redownloadBtn = document.getElementById('redownload-btn');
+
+    let largePastedText = null;
+    let droppedFile = null;
+    let lastPdfUrl = null;
+    let activeWorker = null;
+
+    function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    function setStatus(type, message, showRedownload) {
+        statusBox.className = 'status-box visible ' + type;
+        statusMessage.textContent = message;
+        statusActions.style.display = showRedownload ? 'block' : 'none';
+    }
+
+    function clearStatus() {
+        statusBox.className = 'status-box';
+        statusMessage.textContent = '';
+        statusActions.style.display = 'none';
+    }
+
+    function setProgress(percent, label, count) {
+        progressWrap.classList.add('visible');
+        progressFill.style.width = Math.max(0, Math.min(100, percent)) + '%';
+        progressLabel.textContent = label;
+        progressCount.textContent = count.toLocaleString('id-ID') + ' tautan';
+    }
+
+    function hideProgress() {
+        progressWrap.classList.remove('visible');
+        progressFill.style.width = '0%';
+    }
+
+    function activateLargeText(text) {
+        largePastedText = text;
+        textarea.value = '';
+        textarea.disabled = true;
+        const approxBytes = new Blob([text]).size;
+        largeInfo.textContent = 'Teks besar disimpan di memori (' + text.length.toLocaleString('id-ID') + ' karakter, ' + formatBytes(approxBytes) + ') agar browser tetap ringan.';
+        largeBanner.classList.add('visible');
+    }
+
+    function resetLargeText() {
+        largePastedText = null;
+        textarea.disabled = false;
+        largeBanner.classList.remove('visible');
+        largeInfo.textContent = '';
+    }
+
+    function updateFileMeta(file) {
+        if (!file) {
+            fileMeta.classList.remove('visible');
+            fileInfo.textContent = '';
+            return;
+        }
+        fileInfo.textContent = 'File dipilih: ' + file.name + ' (' + formatBytes(file.size) + ')';
+        fileMeta.classList.add('visible');
+    }
+
+    function triggerDownload(blob) {
+        if (lastPdfUrl) {
+            URL.revokeObjectURL(lastPdfUrl);
+        }
+        lastPdfUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = lastPdfUrl;
+        a.download = 'daftar_link.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    textarea.addEventListener('paste', function (e) {
+        if (!e.clipboardData) return;
+        const pasted = e.clipboardData.getData('text');
+        if (!pasted) return;
+
+        const currentVal = textarea.value || '';
+        if (pasted.length > LARGE_PASTE_THRESHOLD || (currentVal.length + pasted.length) > LARGE_PASTE_THRESHOLD) {
+            e.preventDefault();
+            const start = textarea.selectionStart || 0;
+            const end = textarea.selectionEnd || 0;
+            const combined = currentVal.slice(0, start) + pasted + currentVal.slice(end);
+            activateLargeText(combined);
+            clearStatus();
+        }
+    });
+
+    clearLargeBtn.addEventListener('click', function () {
+        resetLargeText();
+        textarea.focus();
+    });
+
+    fileInput.addEventListener('change', function () {
+        droppedFile = null;
+        const file = fileInput.files && fileInput.files[0];
+        updateFileMeta(file || null);
+        clearStatus();
+    });
+
+    clearFileBtn.addEventListener('click', function () {
+        droppedFile = null;
+        fileInput.value = '';
+        updateFileMeta(null);
+    });
+
+    dropzone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', function () {
+        dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+            droppedFile = files[0];
+            fileInput.value = '';
+            updateFileMeta(droppedFile);
+            clearStatus();
+        }
+    });
+
+    redownloadBtn.addEventListener('click', function () {
+        if (!lastPdfUrl) return;
+        const a = document.createElement('a');
+        a.href = lastPdfUrl;
+        a.download = 'daftar_link.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    });
+
+    function finishProcessing() {
+        hideProgress();
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Ekstrak Tautan & Unduh PDF';
+        if (activeWorker) {
+            activeWorker.terminate();
+            activeWorker = null;
+        }
+    }
+
+    function createWorker() {
+        const workerSource = document.getElementById('worker-code').textContent;
+        const blob = new Blob([workerSource], { type: 'application/javascript' });
+        const workerUrl = URL.createObjectURL(blob);
+        const worker = new Worker(workerUrl);
+        setTimeout(function () {
+            URL.revokeObjectURL(workerUrl);
+        }, 5000);
+        return worker;
+    }
+
+    async function requestServerPdf(links) {
+        const response = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ links: links })
+        });
+        if (!response.ok) {
+            throw new Error('Server status ' + response.status);
+        }
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/pdf')) {
+            throw new Error('Unexpected response content type');
+        }
+        return await response.blob();
+    }
+
+    form.addEventListener('submit', function (e) {
+        const file = droppedFile || (fileInput.files && fileInput.files[0]) || null;
+        const text = largePastedText !== null ? largePastedText : (textarea.value || '');
+
+        if (!file && !text.trim()) {
+            e.preventDefault();
+            setStatus('warn', 'Silakan masukkan teks atau unggah file terlebih dahulu.', false);
+            return;
+        }
+
+        if (typeof Worker === 'undefined') {
+            // Fallback to native form submission if Web Worker is unavailable
+            return;
+        }
+
+        e.preventDefault();
+        clearStatus();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sedang memproses...';
+        setProgress(0, 'Membaca & mengekstrak tautan...', 0);
+
+        if (activeWorker) {
+            activeWorker.terminate();
+        }
+        activeWorker = createWorker();
+
+        activeWorker.onmessage = async function (event) {
+            const data = event.data;
+            if (data.type === 'progress') {
+                const label = data.phase === 'pdf'
+                    ? 'Membuat file PDF di browser...'
+                    : 'Membaca & mengekstrak tautan...';
+                setProgress(data.percent, label + ' (' + data.percent + '%)', data.linksCount);
+            } else if (data.type === 'extracted') {
+                const links = data.links;
+                if (links.length === 0) {
+                    finishProcessing();
+                    setStatus('warn', 'Tidak ada tautan (URL http:// atau https://) yang ditemukan dalam teks/file Anda.', false);
+                    return;
+                }
+
+                const useClientPdf = links.length > SERVER_LINK_COUNT_LIMIT || data.totalLinkChars > SERVER_JSON_BYTE_LIMIT;
+                if (!useClientPdf) {
+                    setProgress(95, 'Mengonversi ' + links.length.toLocaleString('id-ID') + ' tautan ke PDF di server...', links.length);
+                    try {
+                        const pdfBlob = await requestServerPdf(links);
+                        triggerDownload(pdfBlob);
+                        finishProcessing();
+                        setStatus(
+                            'success',
+                            'Berhasil! ' + links.length.toLocaleString('id-ID') + ' tautan diekstrak dan dikonversi ke PDF (' + formatBytes(pdfBlob.size) + ').',
+                            true
+                        );
+                        return;
+                    } catch (_) {
+                        // Automatically fall back to client-side PDF generation if server rejects/times out
+                    }
+                }
+
+                setProgress(0, 'Jumlah tautan besar — membuat PDF langsung di browser...', links.length);
+                activeWorker.postMessage({ cmd: 'build_pdf', links: links });
+            } else if (data.type === 'pdf_ready') {
+                triggerDownload(data.blob);
+                finishProcessing();
+                setStatus(
+                    'success',
+                    'Berhasil! ' + data.linksCount.toLocaleString('id-ID') + ' tautan diekstrak dan PDF dibuat langsung di browser (' + formatBytes(data.blob.size) + ').',
+                    true
+                );
+            } else if (data.type === 'error') {
+                finishProcessing();
+                setStatus('error', 'Terjadi kesalahan saat memproses: ' + data.message, false);
+            }
+        };
+
+        activeWorker.onerror = function (err) {
+            finishProcessing();
+            setStatus('error', 'Worker mengalami gangguan: ' + (err.message || 'kesalahan tidak diketahui'), false);
+        };
+
+        activeWorker.postMessage({
+            cmd: 'extract',
+            payload: {
+                file: file,
+                text: text
+            }
+        });
+    });
+})();
+</script>
+
+<script id="worker-code" type="javascript/worker">
+const CHUNK_BYTES = 2 * 1024 * 1024;
+const CHUNK_CHARS = 2 * 1024 * 1024;
+const MAX_CARRY_CHARS = 65536;
+const INVISIBLE_RE = /[\u200B-\u200D\uFEFF\u2060\u00A0]/g;
+const URL_RE = /https?:\/\/[^\s<>"'`{}|\\^]+/gi;
+const TRAILING_JUNK_RE = /[ \t\n\r*.,;:!?]+$/;
+const HELVETICA_WIDTHS = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+
+function isWhitespaceOrInvisible(code) {
+    return code === 32 || code === 9 || code === 10 || code === 13 || code === 11 || code === 12 ||
+           code === 0x00A0 || code === 0x2060 || code === 0xFEFF ||
+           (code >= 0x200B && code <= 0x200D) || (code >= 0x2000 && code <= 0x200A);
+}
+
+function countChar(str, ch) {
+    let count = 0;
+    for (let i = 0; i < str.length; i++) {
+        if (str[i] === ch) count++;
+    }
+    return count;
+}
+
+function cleanUrl(raw) {
+    let cleaned = raw.replace(INVISIBLE_RE, '').trim();
+    while (cleaned) {
+        const prev = cleaned;
+        cleaned = cleaned.replace(TRAILING_JUNK_RE, '');
+        while (cleaned.endsWith(')') && countChar(cleaned, ')') > countChar(cleaned, '(')) {
+            cleaned = cleaned.slice(0, -1);
+        }
+        while (cleaned.endsWith(']') && countChar(cleaned, ']') > countChar(cleaned, '[')) {
+            cleaned = cleaned.slice(0, -1);
+        }
+        if (cleaned === prev) break;
+    }
+    if (!cleaned) return '';
+
+    const lower = cleaned.slice(0, 8).toLowerCase();
+    if (lower.startsWith('https://')) {
+        cleaned = 'https://' + cleaned.slice(8);
+    } else if (lower.startsWith('http://')) {
+        cleaned = 'http://' + cleaned.slice(7);
+    } else {
+        return '';
+    }
+
+    const afterScheme = cleaned.indexOf('://') + 3;
+    const slashIdx = cleaned.indexOf('/', afterScheme);
+    const queryIdx = cleaned.indexOf('?', afterScheme);
+    const hashIdx = cleaned.indexOf('#', afterScheme);
+    let endHost = cleaned.length;
+    if (slashIdx !== -1 && slashIdx < endHost) endHost = slashIdx;
+    if (queryIdx !== -1 && queryIdx < endHost) endHost = queryIdx;
+    if (hashIdx !== -1 && hashIdx < endHost) endHost = hashIdx;
+    const netloc = cleaned.slice(afterScheme, endHost);
+    if (!netloc || !/[A-Za-z0-9]/.test(netloc)) {
+        return '';
+    }
+    return cleaned;
+}
+
+function findLastSplit(text) {
+    for (let i = text.length - 1; i >= 0; i--) {
+        if (isWhitespaceOrInvisible(text.charCodeAt(i))) {
+            if (text.length - (i + 1) <= MAX_CARRY_CHARS) {
+                return i + 1;
+            }
+            break;
+        }
+    }
+    return Math.max(0, text.length - 4096);
+}
+
+function extractFromSegment(segment, links) {
+    const normalized = segment.replace(INVISIBLE_RE, ' ');
+    URL_RE.lastIndex = 0;
+    let match;
+    while ((match = URL_RE.exec(normalized)) !== null) {
+        const cleaned = cleanUrl(match[0]);
+        if (cleaned) {
+            links.push(cleaned);
+        }
+    }
+}
+
+function preparePdfUrl(url) {
+    if (/^[\x20-\x7E]+$/.test(url)) return url;
+    try {
+        return new URL(url).href;
+    } catch (_) {
+        try {
+            return encodeURI(url).replace(/[^\x20-\x7E]/g, '');
+        } catch (_2) {
+            return url.replace(/[^\x20-\x7E]/g, '');
+        }
+    }
+}
+
+function escapePdfStr(str) {
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code < 32 || code > 126) continue;
+        const ch = str[i];
+        if (ch === '\\' || ch === '(' || ch === ')') {
+            out += '\\' + ch;
+        } else {
+            out += ch;
+        }
+    }
+    return out;
+}
+
+function charWidthPt(code, fontSize) {
+    const w = (code >= 32 && code <= 126) ? HELVETICA_WIDTHS[code - 32] : 556;
+    return (w * fontSize) / 1000;
+}
+
+function wrapPdfLine(text, maxWidthPt, fontSize) {
+    const lines = [];
+    let lineStart = 0;
+    let lineWidth = 0;
+    for (let i = 0; i < text.length; i++) {
+        const cw = charWidthPt(text.charCodeAt(i), fontSize);
+        if (lineWidth + cw > maxWidthPt && i > lineStart) {
+            lines.push({ text: text.slice(lineStart, i), width: lineWidth });
+            lineStart = i;
+            lineWidth = cw;
+        } else {
+            lineWidth += cw;
+        }
+    }
+    if (lineStart < text.length) {
+        lines.push({ text: text.slice(lineStart), width: lineWidth });
+    }
+    return lines;
+}
+
+function buildPdfBlob(links, onProgress) {
+    const encoder = new TextEncoder();
+    const parts = [];
+    const offsets = [0];
+    let byteOffset = 0;
+
+    function writeRaw(str) {
+        const bytes = encoder.encode(str);
+        parts.push(bytes);
+        byteOffset += bytes.length;
+    }
+
+    function beginObj(id) {
+        offsets[id] = byteOffset;
+        writeRaw(id + ' 0 obj\n');
+    }
+
+    function endObj() {
+        writeRaw('\nendobj\n');
+    }
+
+    writeRaw('%PDF-1.4\n');
+    beginObj(1);
+    writeRaw('<< /Type /Catalog /Pages 2 0 R >>');
+    endObj();
+
+    beginObj(3);
+    writeRaw('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    endObj();
+
+    let nextObjId = 4;
+    const pageIds = [];
+    const pageWidth = 595.28;
+    const pageHeight = 841.89;
+    const margin = 42.52;
+    const epw = pageWidth - margin * 2;
+    const fontSize = 9;
+    const lineStep = 14.17;
+    const linkGap = 4.25;
+    const startY = pageHeight - margin - fontSize;
+    const minY = margin;
+
+    let y = startY;
+    let pageLines = [];
+    let pageLinks = [];
+
+    function flushPage() {
+        const annotIds = [];
+        for (let i = 0; i < pageLinks.length; i++) {
+            const item = pageLinks[i];
+            const annotId = nextObjId++;
+            annotIds.push(annotId);
+            beginObj(annotId);
+            writeRaw(
+                '<< /Type /Annot /Subtype /Link /Rect [' +
+                item.x1.toFixed(2) + ' ' + item.y1.toFixed(2) + ' ' +
+                item.x2.toFixed(2) + ' ' + item.y2.toFixed(2) +
+                '] /Border [0 0 0] /A << /Type /Action /S /URI /URI (' +
+                escapePdfStr(item.uri) + ') >> >>'
+            );
+            endObj();
+        }
+
+        const streamStr = pageLines.join('');
+        const streamBytes = encoder.encode(streamStr);
+        const contentId = nextObjId++;
+        beginObj(contentId);
+        writeRaw('<< /Length ' + streamBytes.length + ' >>\nstream\n');
+        parts.push(streamBytes);
+        byteOffset += streamBytes.length;
+        writeRaw('\nendstream');
+        endObj();
+
+        const pageId = nextObjId++;
+        pageIds.push(pageId);
+        beginObj(pageId);
+        let annotsRef = '';
+        if (annotIds.length > 0) {
+            annotsRef = ' /Annots [' + annotIds.map(function (id) { return id + ' 0 R'; }).join(' ') + ']';
+        }
+        writeRaw(
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] ' +
+            '/Resources << /Font << /F1 3 0 R >> >> /Contents ' + contentId + ' 0 R' +
+            annotsRef + ' >>'
+        );
+        endObj();
+
+        pageLines = [];
+        pageLinks = [];
+        y = startY;
+    }
+
+    function addPageBreakIfNeeded() {
+        if (y < minY) {
+            flushPage();
+        }
+    }
+
+    if (links.length === 0) {
+        pageLines.push('BT /F1 9 Tf 0.706 0 0 rg 1 0 0 1 ' + margin.toFixed(2) + ' ' + y.toFixed(2) + ' Tm (Tidak ada tautan \\(URL\\) yang ditemukan.) Tj ET\n');
+        flushPage();
+    } else {
+        for (let idx = 0; idx < links.length; idx++) {
+            const safeUrl = preparePdfUrl(links[idx]);
+            if (!safeUrl) continue;
+            const wrapped = wrapPdfLine(safeUrl, epw, fontSize);
+            for (let w = 0; w < wrapped.length; w++) {
+                addPageBreakIfNeeded();
+                const seg = wrapped[w];
+                pageLines.push(
+                    'BT /F1 9 Tf 0 0.4 0.8 rg 1 0 0 1 ' +
+                    margin.toFixed(2) + ' ' + y.toFixed(2) +
+                    ' Tm (' + escapePdfStr(seg.text) + ') Tj ET\n'
+                );
+                pageLinks.push({
+                    x1: margin,
+                    y1: y - 2.2,
+                    x2: margin + Math.max(seg.width, 8),
+                    y2: y + 9.2,
+                    uri: safeUrl
+                });
+                y -= lineStep;
+            }
+            y -= linkGap;
+
+            if (onProgress && idx % 2000 === 0) {
+                onProgress(Math.round((idx / links.length) * 100));
+            }
+        }
+        if (pageLines.length > 0) {
+            flushPage();
+        }
+    }
+
+    beginObj(2);
+    writeRaw(
+        '<< /Type /Pages /Kids [' +
+        pageIds.map(function (id) { return id + ' 0 R'; }).join(' ') +
+        '] /Count ' + pageIds.length + ' >>'
+    );
+    endObj();
+
+    const xrefOffset = byteOffset;
+    writeRaw('xref\n0 ' + nextObjId + '\n');
+    writeRaw('0000000000 65535 f \r\n');
+    for (let id = 1; id < nextObjId; id++) {
+        writeRaw(String(offsets[id]).padStart(10, '0') + ' 00000 n \r\n');
+    }
+    writeRaw('trailer\n<< /Size ' + nextObjId + ' /Root 1 0 R >>\nstartxref\n' + xrefOffset + '\n%%EOF\n');
+
+    return new Blob(parts, { type: 'application/pdf' });
+}
+
+async function runExtraction(payload) {
+    const file = payload.file;
+    const text = payload.text || '';
+    const links = [];
+
+    const totalWork = (file ? file.size : 0) + (text ? text.length : 0);
+    let doneWork = 0;
+
+    if (file && file.size > 0) {
+        const decoder = new TextDecoder('utf-8', { stream: true });
+        let carry = '';
+        let offset = 0;
+        while (offset < file.size) {
+            const slice = file.slice(offset, offset + CHUNK_BYTES);
+            const buf = await slice.arrayBuffer();
+            const chunk = decoder.decode(buf, { stream: true });
+            offset += buf.byteLength;
+            doneWork += buf.byteLength;
+
+            if (chunk) {
+                const combined = carry + chunk;
+                const splitAt = findLastSplit(combined);
+                const segment = combined.slice(0, splitAt);
+                carry = combined.slice(splitAt);
+                if (segment) extractFromSegment(segment, links);
+            }
+            self.postMessage({
+                type: 'progress',
+                phase: 'extract',
+                percent: totalWork ? Math.round((doneWork / totalWork) * 100) : 100,
+                linksCount: links.length
+            });
+        }
+        const tail = decoder.decode();
+        const finalBlock = carry + tail;
+        if (finalBlock) extractFromSegment(finalBlock, links);
+    }
+
+    if (text && text.length > 0) {
+        let carry = '';
+        for (let pos = 0; pos < text.length; pos += CHUNK_CHARS) {
+            const chunk = text.slice(pos, pos + CHUNK_CHARS);
+            doneWork += chunk.length;
+            const combined = carry + chunk;
+            const splitAt = findLastSplit(combined);
+            const segment = combined.slice(0, splitAt);
+            carry = combined.slice(splitAt);
+            if (segment) extractFromSegment(segment, links);
+
+            self.postMessage({
+                type: 'progress',
+                phase: 'extract',
+                percent: totalWork ? Math.round((doneWork / totalWork) * 100) : 100,
+                linksCount: links.length
+            });
+        }
+        if (carry) extractFromSegment(carry, links);
+    }
+
+    return links;
+}
+
+self.onmessage = async function (e) {
+    const msg = e.data;
+    try {
+        if (msg.cmd === 'extract') {
+            const links = await runExtraction(msg.payload);
+            let totalLinkChars = 0;
+            for (let i = 0; i < links.length; i++) {
+                totalLinkChars += links[i].length + 4;
+            }
+            self.postMessage({
+                type: 'extracted',
+                links: links,
+                totalLinkChars: totalLinkChars
+            });
+        } else if (msg.cmd === 'build_pdf') {
+            const blob = buildPdfBlob(msg.links, function (pct) {
+                self.postMessage({
+                    type: 'progress',
+                    phase: 'pdf',
+                    percent: pct,
+                    linksCount: msg.links.length
+                });
+            });
+            self.postMessage({
+                type: 'pdf_ready',
+                blob: blob,
+                linksCount: msg.links.length
+            });
+        }
+    } catch (err) {
+        self.postMessage({
+            type: 'error',
+            message: err && err.message ? err.message : String(err)
+        });
+    }
+};
+</script>
 
 </body>
 </html>
